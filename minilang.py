@@ -17,9 +17,11 @@ USAGE = ("usage: python minilang.py (run FILE --scope=static|dynamic"
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) < 2 or argv[0] not in ("run", "ast", "check"):
+    if len(argv) < 2 or argv[0] not in ("run", "ast", "check"):  # checks if parameters are correcly included in the command.
         print(USAGE)
         return 2
+    # COMMAND: python3 minilang.py ast scratch.ml
+    # argv[0] = ast, argv[1] = scratch.ml
     command, path = argv[0], argv[1]
     scope = "static"
     for arg in argv[2:]:
@@ -28,10 +30,10 @@ def main(argv: list[str]) -> int:
     if scope not in ("static", "dynamic"):
         print(USAGE)
         return 2
-    with open(path, encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f: # reads the file that we pass
         source = f.read()
     try:
-        tree = parse(source)
+        tree = parse(source) # pass the content of that file to the parse method.
         if command == "ast":
             print(tree.sexp())
         elif command == "check":
@@ -50,4 +52,6 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(
+        main(sys.argv[1:])
+    )  # main receives a list containing everything you typed after minilang.py:
