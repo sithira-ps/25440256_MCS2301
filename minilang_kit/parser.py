@@ -53,11 +53,19 @@ class Parser:
         return node
 
     def parse_expr(self) -> Node:
-        return self.parse_additive()
+        return self.parse_comparison()
+
+    def parse_comparison(self) -> Node:
+        left = self.parse_additive()
+        if self.check("OP", "<") or self.check("OP", "=="):
+            op = self.advance().value
+            right = self.parse_additive()
+            left = BinOp(op, left, right)
+        return left
 
     def parse_additive(self) -> Node:
         left = self.parse_multiplicative()
-        while self.check("OP", "+") or self.check("OP", "-"):
+        while self.check("OP", "+") or self.check("OP", "-"):  # asks "is the token at pos of this kind?" without moving.
             op = self.advance().value
             right = self.parse_multiplicative()
             left = BinOp(op, left, right)
@@ -65,7 +73,7 @@ class Parser:
 
     def parse_multiplicative(self) -> Node:
         left = self.parse_primary()
-        while self.check("OP", "*") or self.check("OP", "/"):
+        while self.check("OP", "*") or self.check("OP", "/"): # asks "is the token at pos of this kind?" without moving.
             op = self.advance().value
             right = self.parse_primary()
             left = BinOp(op, left, right)
@@ -73,7 +81,7 @@ class Parser:
 
     def parse_primary(self) -> Node:
         if self.check("INT"):
-            token = self.advance()
+            token = self.advance() # returns the token at pos and moves the bookmark forward by one.
             return Num(int(token.value))
         if self.check("KEYWORD", "true"):
             self.advance()
@@ -84,6 +92,10 @@ class Parser:
         if self.check("IDENT"):
             token = self.advance()
             return Var(token.value)
+        if self.match("OP", "("):
+            inner = self.parse_expr()
+            self.expect("OP", ")")
+            return inner
         token = self.peek()
         raise ParseError(token.line, token.col, "an expression")
 
