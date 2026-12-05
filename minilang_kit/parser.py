@@ -5,7 +5,8 @@ in the required format. Write one parse_... method per nonterminal of your
 grammar (grammar.ebnf), and rewrite left-recursive rules as loops
 (left-associative) or right recursion (right-associative).
 """
-from .ast_nodes import Bool, Node, Num, Var, BinOp
+
+from .ast_nodes import Bool, Node, Num, Var, BinOp, Not
 from .errors import ParseError
 from .lexer import Token, tokenize
 
@@ -49,10 +50,31 @@ class Parser:
 
     def parse_program(self) -> Node:
         node = self.parse_expr()
-        self.expect("EOF")          # the whole input must be one expression
+        self.expect("EOF")  # the whole input must be one expression
         return node
 
     def parse_expr(self) -> Node:
+        return self.parse_or()
+
+    def parse_or(self) -> Node:
+        left = self.parse_and()
+        while self.check("KEYWORD", "or"):
+            op = self.advance().value
+            right = self.parse_and()
+            left = BinOp(op, left, right)
+        return left
+
+    def parse_and(self) -> Node:
+        left = self.parse_not()
+        while self.check("KEYWORD", "and"):
+            op = self.advance().value
+            right = self.parse_not()
+            left = BinOp(op, left, right)
+        return left
+
+    def parse_not(self) -> Node:
+        if self.match("KEYWORD", "not"):
+            return Not(self.parse_not())
         return self.parse_comparison()
 
     def parse_comparison(self) -> Node:
@@ -65,7 +87,9 @@ class Parser:
 
     def parse_additive(self) -> Node:
         left = self.parse_multiplicative()
-        while self.check("OP", "+") or self.check("OP", "-"):  # asks "is the token at pos of this kind?" without moving.
+        while self.check("OP", "+") or self.check(
+            "OP", "-"
+        ):  # asks "is the token at pos of this kind?" without moving.
             op = self.advance().value
             right = self.parse_multiplicative()
             left = BinOp(op, left, right)
@@ -73,7 +97,9 @@ class Parser:
 
     def parse_multiplicative(self) -> Node:
         left = self.parse_primary()
-        while self.check("OP", "*") or self.check("OP", "/"): # asks "is the token at pos of this kind?" without moving.
+        while self.check("OP", "*") or self.check(
+            "OP", "/"
+        ):  # asks "is the token at pos of this kind?" without moving.
             op = self.advance().value
             right = self.parse_primary()
             left = BinOp(op, left, right)
@@ -81,7 +107,9 @@ class Parser:
 
     def parse_primary(self) -> Node:
         if self.check("INT"):
-            token = self.advance() # returns the token at pos and moves the bookmark forward by one.
+            token = (
+                self.advance()
+            )  # returns the token at pos and moves the bookmark forward by one.
             return Num(int(token.value))
         if self.check("KEYWORD", "true"):
             self.advance()
