@@ -6,7 +6,7 @@ grammar (grammar.ebnf), and rewrite left-recursive rules as loops
 (left-associative) or right recursion (right-associative).
 """
 
-from .ast_nodes import Bool, Node, Num, Var, BinOp, Not
+from .ast_nodes import Bool, Node, Num, Var, BinOp, Not, If, Let
 from .errors import ParseError
 from .lexer import Token, tokenize
 
@@ -54,7 +54,29 @@ class Parser:
         return node
 
     def parse_expr(self) -> Node:
+        if self.check("KEYWORD", "let"):
+            return self.parse_let()
+        if self.check("KEYWORD", "if"):
+            return self.parse_if()
         return self.parse_or()
+
+    def parse_let(self) -> Node:
+        self.expect("KEYWORD", "let")
+        name = self.expect("IDENT").value
+        self.expect("OP", "=")
+        value = self.parse_expr()
+        self.expect("KEYWORD", "in")
+        body = self.parse_expr()
+        return Let(name, value, body)
+
+    def parse_if(self) -> Node:
+        self.expect("KEYWORD", "if")
+        cond = self.parse_expr()
+        self.expect("KEYWORD", "then")
+        then_branch = self.parse_expr()
+        self.expect("KEYWORD", "else")
+        else_branch = self.parse_expr()
+        return If(cond, then_branch, else_branch)
 
     def parse_or(self) -> Node:
         left = self.parse_and()
