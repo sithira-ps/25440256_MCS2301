@@ -61,9 +61,11 @@ class Parser:
         return self.parse_or()
 
     def parse_let(self) -> Node:
-        self.expect("KEYWORD", "let")
-        if self.match("KEYWORD", "fun"):
-            name = self.expect("IDENT").value
+        self.expect("KEYWORD", "let")  # let
+        if self.match("KEYWORD", "fun"):  # let fun
+            name = self.expect(
+                "IDENT"
+            ).value  # the next token must be a name. Consume it. eg: let fun f(x). f(x) is four tokens, not one
             self.expect("OP", "(")
             param = self.expect("IDENT").value
             self.expect("OP", ")")
