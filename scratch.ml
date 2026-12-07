@@ -1,1 +1,1 @@
-if 1 < 2 then 3 else 4
+let fun f(x) = x + 1 in f(2)
