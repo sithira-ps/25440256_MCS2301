@@ -5,7 +5,7 @@ attribute (variable name -> type) and the returned type is the synthesised
 attribute. Raise TypeCheckError(message) for type errors.
 """
 
-from .ast_nodes import Bool, Node, Num, Var, BinOp, Not
+from .ast_nodes import Bool, Node, Num, Var, BinOp, Not, Bool, If, Let
 from .errors import TypeCheckError  # noqa: F401  (you will need it)
 
 INT, BOOL, FUN = "int", "bool", "int -> int"
@@ -17,12 +17,15 @@ LOGIC = {"and", "or"}
 def type_of(node: Node, env: dict[str, str]) -> str:
     if isinstance(node, Num):
         return INT
+    
     if isinstance(node, Bool):
         return BOOL
+    
     if isinstance(node, Var):
         if node.name not in env:
             raise TypeCheckError(f"undeclared variable '{node.name}'")
         return env[node.name]
+    
     if isinstance(node, BinOp):
         left = type_of(node.left, env)
         right = type_of(node.right, env)
@@ -38,11 +41,29 @@ def type_of(node: Node, env: dict[str, str]) -> str:
                     f"operator '{node.op}' needs two bools, got {left} and {right}"
                 )
             return BOOL
+        
     if isinstance(node, Not):
         t = type_of(node.expr, env)
         if t != BOOL:
             raise TypeCheckError(f"'not' needs a bool, got {t}")
         return BOOL
+    
+    if isinstance(node, If):
+        cond = type_of(node.cond, env)
+        if cond != BOOL:
+            raise TypeCheckError(f"'if' condition must be bool, got {cond}")
+        then_t = type_of(node.then_branch, env)
+        else_t = type_of(node.else_branch, env)
+        if then_t != else_t:
+            raise TypeCheckError(
+                f"'if' branches have different types: {then_t} and {else_t}")
+        return then_t
+    
+    if isinstance(node, Let):
+        value_t = type_of(node.value, env)
+        new_env = {**env, node.name: value_t}
+        return type_of(node.body, new_env)
+    
     raise NotImplementedError("type checker not implemented yet")
 
 def check(node: Node) -> str:
