@@ -4,11 +4,15 @@ Follow your attribute grammar: the environment `env` is the inherited
 attribute (variable name -> type) and the returned type is the synthesised
 attribute. Raise TypeCheckError(message) for type errors.
 """
-from .ast_nodes import Bool, Node, Num, Var
+
+from .ast_nodes import Bool, Node, Num, Var, BinOp, Not
 from .errors import TypeCheckError  # noqa: F401  (you will need it)
 
 INT, BOOL, FUN = "int", "bool", "int -> int"
 
+ARITH = {"+", "-", "*", "/", "^"}
+COMPARE = {"<", "=="}
+LOGIC = {"and", "or"}
 
 def type_of(node: Node, env: dict[str, str]) -> str:
     if isinstance(node, Num):
@@ -19,8 +23,27 @@ def type_of(node: Node, env: dict[str, str]) -> str:
         if node.name not in env:
             raise TypeCheckError(f"undeclared variable '{node.name}'")
         return env[node.name]
+    if isinstance(node, BinOp):
+        left = type_of(node.left, env)
+        right = type_of(node.right, env)
+        if node.op in ARITH or node.op in COMPARE:
+            if left != INT or right != INT:
+                raise TypeCheckError(
+                    f"operator '{node.op}' needs two ints, got {left} and {right}"
+                )
+            return INT if node.op in ARITH else BOOL
+        if node.op in LOGIC:
+            if left != BOOL or right != BOOL:
+                raise TypeCheckError(
+                    f"operator '{node.op}' needs two bools, got {left} and {right}"
+                )
+            return BOOL
+    if isinstance(node, Not):
+        t = type_of(node.expr, env)
+        if t != BOOL:
+            raise TypeCheckError(f"'not' needs a bool, got {t}")
+        return BOOL
     raise NotImplementedError("type checker not implemented yet")
-
 
 def check(node: Node) -> str:
     return type_of(node, {})
