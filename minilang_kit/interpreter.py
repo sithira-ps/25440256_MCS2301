@@ -26,6 +26,18 @@ def divide(a: int, b: int) -> int:
     return q if (a < 0) == (b < 0) else -q
 
 
+def modulo(a: int, b: int) -> int:
+    if b == 0:
+        raise RuntimeErrorML("modulo by zero")
+    return a - b * divide(a, b)
+
+
+def power(a: int, b: int) -> int:
+    if b < 0:
+        raise RuntimeErrorML("negative exponent")
+    return a**b
+
+
 def evaluate(node: Node, env: dict, scope: str):
     if isinstance(node, Num):
         return node.value
@@ -54,6 +66,10 @@ def evaluate(node: Node, env: dict, scope: str):
             return left < right
         if node.op == "==":
             return left == right
+        if node.op == "%":
+            return modulo(left, right)
+        if node.op == "^":
+            return power(left, right)
     if isinstance(node, If):
         if evaluate(node.cond, env, scope):
             return evaluate(node.then_branch, env, scope)

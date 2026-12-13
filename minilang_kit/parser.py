@@ -130,14 +130,21 @@ class Parser:
         return left
 
     def parse_multiplicative(self) -> Node:
-        left = self.parse_primary()
-        while self.check("OP", "*") or self.check(
-            "OP", "/"
-        ):  # asks "is the token at pos of this kind?" without moving.
+        left = self.parse_power()
+        # asks "is the token at pos of this kind?" without moving.
+        while self.check("OP", "*") or self.check("OP", "/") or self.check("OP", "%"):
             op = self.advance().value
-            right = self.parse_primary()
+            right = self.parse_power()
             left = BinOp(op, left, right)
         return left
+
+    def parse_power(self) -> Node:
+        base = self.parse_primary()
+        if self.check("OP", "^"):
+            op = self.advance().value
+            exponent = self.parse_power()
+            return BinOp(op, base, exponent)
+        return base
 
     def parse_primary(self) -> Node:
         if self.check("INT"):

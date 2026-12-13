@@ -10,7 +10,7 @@ from .errors import TypeCheckError  # noqa: F401  (you will need it)
 
 INT, BOOL, FUN = "int", "bool", "int -> int"
 
-ARITH = {"+", "-", "*", "/", "^"}
+ARITH = {"+", "-", "*", "/", "^", "%"}
 COMPARE = {"<", "=="}
 LOGIC = {"and", "or"}
 
