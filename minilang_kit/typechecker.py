@@ -5,7 +5,7 @@ attribute (variable name -> type) and the returned type is the synthesised
 attribute. Raise TypeCheckError(message) for type errors.
 """
 
-from .ast_nodes import Bool, Node, Num, Var, BinOp, Not, Bool, If, Let, Call, FunDef
+from .ast_nodes import Bool, Node, Num, Var, BinOp, Not, Bool, If, Let, Call, FunDef, Max
 from .errors import TypeCheckError  # noqa: F401  (you will need it)
 
 INT, BOOL, FUN = "int", "bool", "int -> int"
@@ -28,7 +28,7 @@ def type_of(node: Node, env: dict[str, str]) -> str:
         if t == FUN:
             raise TypeCheckError(f"function '{node.name}' cannot be used as a value")
         return t
-    
+
     if isinstance(node, BinOp):
         left = type_of(node.left, env)
         right = type_of(node.right, env)
@@ -85,6 +85,13 @@ def type_of(node: Node, env: dict[str, str]) -> str:
                 f"argument of '{node.name}' must be int, got {arg_t}")
         return INT
 
+    if isinstance(node, Max):
+        left = type_of(node.left, env)
+        right = type_of(node.right, env)
+        if left != INT or right != INT:
+            raise TypeCheckError(f"'max' needs two ints, got {left} and {right}")
+        return INT
+    
     raise NotImplementedError("type checker not implemented yet")
 
 def check(node: Node) -> str:

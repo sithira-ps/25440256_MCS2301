@@ -8,7 +8,7 @@ down (-7 // 2 is -4), so do not use it directly for negative operands.
 A negative exponent in ^ is a run-time error.
 """
 
-from .ast_nodes import Node, BinOp, Bool, If, Let, Not, Num, Var, Call, FunDef
+from .ast_nodes import Node, BinOp, Bool, If, Let, Not, Num, Var, Call, FunDef, Max
 from .errors import RuntimeErrorML  # noqa: F401  (you will need it)
 
 
@@ -88,6 +88,9 @@ def evaluate(node: Node, env: dict, scope: str):
         else:
             call_env = {**env, func.param: arg}
         return evaluate(func.body, call_env, scope)
+    if isinstance(node, Max):
+        return max(evaluate(node.left, env, scope), evaluate(node.right, env, scope))
+
     raise NotImplementedError("interpreter not implemented yet")
 
 
