@@ -1,0 +1,271 @@
+=== tests/01_power_modulo.ml
+# ^ is right-associative; % binds like * and /
+# expect ast: (+ (* (% 7 3) 2) (^ 2 (^ 3 2)))
+# expect check: OK
+# expect static: 514
+# expect dynamic: 514
+7 % 3 * 2 + 2 ^ 3 ^ 2
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py ast tests/01_power_modulo.ml
+(+ (* (% 7 3) 2) (^ 2 (^ 3 2)))
+[PASS] expected: (+ (* (% 7 3) 2) (^ 2 (^ 3 2)))
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py check tests/01_power_modulo.ml
+OK
+[PASS] expected: OK
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py run tests/01_power_modulo.ml --scope=static
+514
+[PASS] expected: 514
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py run tests/01_power_modulo.ml --scope=dynamic
+514
+[PASS] expected: 514
+
+=== tests/02_max.ml
+# expect ast: (* (max (+ 1 2) 4) 2)
+# expect check: OK
+# expect static: 8
+# expect dynamic: 8
+max(1 + 2, 4) * 2
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py ast tests/02_max.ml
+(* (max (+ 1 2) 4) 2)
+[PASS] expected: (* (max (+ 1 2) 4) 2)
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py check tests/02_max.ml
+OK
+[PASS] expected: OK
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py run tests/02_max.ml --scope=static
+8
+[PASS] expected: 8
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py run tests/02_max.ml --scope=dynamic
+8
+[PASS] expected: 8
+
+=== tests/03_scope_a.ml
+# expect ast: (let x 2 (fun addX n (+ n x) (let x 10 (call addX 3))))
+# expect check: OK
+# expect static: 5
+# expect dynamic: 13
+let x = 2 in
+let fun addX(n) = n + x in
+let x = 10 in
+addX(3)
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py ast tests/03_scope_a.ml
+(let x 2 (fun addX n (+ n x) (let x 10 (call addX 3))))
+[PASS] expected: (let x 2 (fun addX n (+ n x) (let x 10 (call addX 3))))
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py check tests/03_scope_a.ml
+OK
+[PASS] expected: OK
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py run tests/03_scope_a.ml --scope=static
+5
+[PASS] expected: 5
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py run tests/03_scope_a.ml --scope=dynamic
+13
+[PASS] expected: 13
+
+=== tests/04_scope_b.ml
+# f is defined where k = 5; g calls it where k = 100
+# expect ast: (let k 5 (fun f n (+ n k) (fun g m (let k 100 (call f m)) (call g 1))))
+# expect check: OK
+# expect static: 6
+# expect dynamic: 101
+let k = 5 in
+let fun f(n) = n + k in
+let fun g(m) = let k = 100 in f(m) in
+g(1)
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py ast tests/04_scope_b.ml
+(let k 5 (fun f n (+ n k) (fun g m (let k 100 (call f m)) (call g 1))))
+[PASS] expected: (let k 5 (fun f n (+ n k) (fun g m (let k 100 (call f m)) (call g 1))))
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py check tests/04_scope_b.ml
+OK
+[PASS] expected: OK
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py run tests/04_scope_b.ml --scope=static
+6
+[PASS] expected: 6
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py run tests/04_scope_b.ml --scope=dynamic
+101
+[PASS] expected: 101
+
+=== tests/05_type_if.ml
+# expect ast: (if true 1 false)
+# expect check: TYPE ERROR
+if true then 1 else false
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py ast tests/05_type_if.ml
+(if true 1 false)
+[PASS] expected: (if true 1 false)
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py check tests/05_type_if.ml
+TYPE ERROR: 'if' branches have different types: int and bool
+[PASS] expected: TYPE ERROR
+
+=== tests/06_type_arg.ml
+# A boolean passed to an int function
+# expect ast: (fun f x (+ x 1) (call f true))
+# expect check: TYPE ERROR
+let fun f(x) = x + 1 in f(true)
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py ast tests/06_type_arg.ml
+(fun f x (+ x 1) (call f true))
+[PASS] expected: (fun f x (+ x 1) (call f true))
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py check tests/06_type_arg.ml
+TYPE ERROR: argument of 'f' must be int, got bool
+[PASS] expected: TYPE ERROR
+
+=== tests/07_parse_missing_paren.ml
+# Missing closing bracket
+# expect ast: PARSE ERROR at 3:8
+(1 + 2 3
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py ast tests/07_parse_missing_paren.ml
+PARSE ERROR at 3:8: expected )
+[PASS] expected: PARSE ERROR at 3:8
+
+=== tests/08_parse_comparison.ml
+# Comparisons are non-associative
+# expect ast: PARSE ERROR at 3:7
+1 < 2 < 3
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py ast tests/08_parse_comparison.ml
+PARSE ERROR at 3:7: expected eof
+[PASS] expected: PARSE ERROR at 3:7
+
+=== tests/09_runtime.ml
+# Division by zero
+# expect ast: (let x 0 (/ 10 x))
+# expect check: OK
+# expect static: RUNTIME ERROR
+# expect dynamic: RUNTIME ERROR
+let x = 0 in 10 / x
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py ast tests/09_runtime.ml
+(let x 0 (/ 10 x))
+[PASS] expected: (let x 0 (/ 10 x))
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py check tests/09_runtime.ml
+OK
+[PASS] expected: OK
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py run tests/09_runtime.ml --scope=static
+RUNTIME ERROR: division by zero
+[PASS] expected: RUNTIME ERROR
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py run tests/09_runtime.ml --scope=dynamic
+RUNTIME ERROR: division by zero
+[PASS] expected: RUNTIME ERROR
+
+=== tests/public/01_arithmetic.ml
+# Precedence of + - * / and a single ^
+# expect ast: (- (+ 1 (* 2 (^ 3 2))) (/ 8 4))
+# expect check: OK
+# expect static: 17
+# expect dynamic: 17
+1 + 2 * 3 ^ 2 - 8 / 4
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py ast tests/public/01_arithmetic.ml
+(- (+ 1 (* 2 (^ 3 2))) (/ 8 4))
+[PASS] expected: (- (+ 1 (* 2 (^ 3 2))) (/ 8 4))
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py check tests/public/01_arithmetic.ml
+OK
+[PASS] expected: OK
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py run tests/public/01_arithmetic.ml --scope=static
+17
+[PASS] expected: 17
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py run tests/public/01_arithmetic.ml --scope=dynamic
+17
+[PASS] expected: 17
+
+=== tests/public/02_let_if.ml
+# let, if, comparison and boolean operators
+# expect ast: (let x 5 (if (and (< x 10) (not (== x 3))) (* x 2) 0))
+# expect check: OK
+# expect static: 10
+# expect dynamic: 10
+let x = 5 in
+if x < 10 and not (x == 3) then x * 2 else 0
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py ast tests/public/02_let_if.ml
+(let x 5 (if (and (< x 10) (not (== x 3))) (* x 2) 0))
+[PASS] expected: (let x 5 (if (and (< x 10) (not (== x 3))) (* x 2) 0))
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py check tests/public/02_let_if.ml
+OK
+[PASS] expected: OK
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py run tests/public/02_let_if.ml --scope=static
+10
+[PASS] expected: 10
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py run tests/public/02_let_if.ml --scope=dynamic
+10
+[PASS] expected: 10
+
+=== tests/public/03_scoping.ml
+# Static vs dynamic scoping (the example in the assignment brief)
+# expect ast: (let rate 3 (fun scale n (* n rate) (let rate 10 (if (and (< (call scale 2) 10) (not (== rate 0))) (+ (call scale 2) 1) 0))))
+# expect check: OK
+# expect static: 7
+# expect dynamic: 0
+let rate = 3 in
+let fun scale(n) = n * rate in
+let rate = 10 in
+if scale(2) < 10 and not (rate == 0)
+then scale(2) + 1
+else 0
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py ast tests/public/03_scoping.ml
+(let rate 3 (fun scale n (* n rate) (let rate 10 (if (and (< (call scale 2) 10) (not (== rate 0))) (+ (call scale 2) 1) 0))))
+[PASS] expected: (let rate 3 (fun scale n (* n rate) (let rate 10 (if (and (< (call scale 2) 10) (not (== rate 0))) (+ (call scale 2) 1) 0))))
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py check tests/public/03_scoping.ml
+OK
+[PASS] expected: OK
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py run tests/public/03_scoping.ml --scope=static
+7
+[PASS] expected: 7
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py run tests/public/03_scoping.ml --scope=dynamic
+0
+[PASS] expected: 0
+
+=== tests/public/04_type_error.ml
+# Branches of an if have different types
+# expect ast: (if (< 1 2) 3 false)
+# expect check: TYPE ERROR
+if 1 < 2 then 3 else false
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py ast tests/public/04_type_error.ml
+(if (< 1 2) 3 false)
+[PASS] expected: (if (< 1 2) 3 false)
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py check tests/public/04_type_error.ml
+TYPE ERROR: 'if' branches have different types: int and bool
+[PASS] expected: TYPE ERROR
+
+=== tests/public/05_parse_error.ml
+# Missing 'in' after the let binding
+# expect ast: PARSE ERROR at 3:11
+let x = 3 x + 1
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py ast tests/public/05_parse_error.ml
+PARSE ERROR at 3:11: expected in
+[PASS] expected: PARSE ERROR at 3:11
+
+41/41 passed
