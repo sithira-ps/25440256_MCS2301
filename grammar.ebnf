@@ -1,0 +1,22 @@
+expr       = "let" "fun" IDENT "(" IDENT ")" "=" expr "in" expr
+           | "let" IDENT "=" expr "in" expr
+           | "if" expr "then" expr "else" expr
+           | or_expr ;
+
+or_expr    = and_expr { "or" and_expr } ;
+and_expr   = not_expr { "and" not_expr } ;
+not_expr   = "not" not_expr | comparison ;
+comparison = additive [ ( "<" | "==" ) additive ] ;
+additive   = term { ( "+" | "-" ) term } ;
+term       = power { ( "*" | "/" | "%" ) power } ;
+power      = primary [ "^" power ] ;
+
+primary    = INT
+           | "true" | "false"
+           | IDENT
+           | IDENT "(" expr ")"
+           | "max" "(" expr "," expr ")"
+           | "(" expr ")" ;
+
+INT        = digit { digit } ;
+IDENT      = letter { letter | digit | "_" } ;
