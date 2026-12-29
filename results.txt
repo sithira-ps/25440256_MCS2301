@@ -167,6 +167,75 @@ $ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py run tests/09_run
 RUNTIME ERROR: division by zero
 [PASS] expected: RUNTIME ERROR
 
+=== tests/10_sentence_power.ml
+# expect ast: (- (- (^ 2 (^ 3 2)) 4) (* 1 6))
+# expect check: OK
+# expect static: 502
+# expect dynamic: 502
+2 ^ 3 ^ 2 - 4 - 1 * 6
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py ast tests/10_sentence_power.ml
+(- (- (^ 2 (^ 3 2)) 4) (* 1 6))
+[PASS] expected: (- (- (^ 2 (^ 3 2)) 4) (* 1 6))
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py check tests/10_sentence_power.ml
+OK
+[PASS] expected: OK
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py run tests/10_sentence_power.ml --scope=static
+502
+[PASS] expected: 502
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py run tests/10_sentence_power.ml --scope=dynamic
+502
+[PASS] expected: 502
+
+=== tests/11_sentence_modulo.ml
+# expect ast: (+ (* (% 7 3) 2) 1)
+# expect check: OK
+# expect static: 3
+# expect dynamic: 3
+7 % 3 * 2 + 1
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py ast tests/11_sentence_modulo.ml
+(+ (* (% 7 3) 2) 1)
+[PASS] expected: (+ (* (% 7 3) 2) 1)
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py check tests/11_sentence_modulo.ml
+OK
+[PASS] expected: OK
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py run tests/11_sentence_modulo.ml --scope=static
+3
+[PASS] expected: 3
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py run tests/11_sentence_modulo.ml --scope=dynamic
+3
+[PASS] expected: 3
+
+=== tests/12_sentence_max.ml
+# expect ast: (* (max (+ 1 2) 3) 2)
+# expect check: OK
+# expect static: 6
+# expect dynamic: 6
+max(1 + 2, 3) * 2
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py ast tests/12_sentence_max.ml
+(* (max (+ 1 2) 3) 2)
+[PASS] expected: (* (max (+ 1 2) 3) 2)
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py check tests/12_sentence_max.ml
+OK
+[PASS] expected: OK
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py run tests/12_sentence_max.ml --scope=static
+6
+[PASS] expected: 6
+
+$ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py run tests/12_sentence_max.ml --scope=dynamic
+6
+[PASS] expected: 6
+
 === tests/public/01_arithmetic.ml
 # Precedence of + - * / and a single ^
 # expect ast: (- (+ 1 (* 2 (^ 3 2))) (/ 8 4))
@@ -268,4 +337,4 @@ $ /Users/sithira/.pyenv/versions/3.14.5/bin/python3 minilang.py ast tests/public
 PARSE ERROR at 3:11: expected in
 [PASS] expected: PARSE ERROR at 3:11
 
-41/41 passed
+53/53 passed
