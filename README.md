@@ -9,7 +9,7 @@ Variant: d1 = 6, d2 = 6
 - Construct A: modulo `e1 % e2`
 - Construct B: `max(e1, e2)` (same row as A, so the next row down)
 
-YouTube video: 
+YouTube video: https://youtu.be/U9QGjBk_hlM
 
 ## Requirements
 
